@@ -175,18 +175,19 @@
   header{
     position:absolute; top:24px; right:36px; z-index:6; text-align:right; max-width:520px;
     background:var(--panel); border:1px solid #6b4e28; padding:14px 20px;
+    color:var(--panel-text);
   }
   header .brand{
-    font-family:var(--font-body); font-size:12px; color:var(--wax);
+    font-family:var(--font-body); font-size:12px; color:var(--panel-text);
     letter-spacing:3px; text-transform:uppercase; margin-bottom:8px; font-weight:600;
   }
   h1{
     margin:0; font-family:var(--font-display); font-weight:400;
-    font-size:46px; letter-spacing:1px; color:var(--ink);
-    text-shadow:0 1px 0 rgba(255,255,255,0.25);
+    font-size:46px; letter-spacing:1px; color:var(--panel-text);
+    text-shadow:0 1px 0 rgba(0,0,0,0.35);
   }
   .meta{
-    font-family:var(--font-body); font-size:13px; color:var(--ink-soft);
+    font-family:var(--font-body); font-size:13px; color:var(--panel-text);
     letter-spacing:0.5px; margin-top:8px; line-height:1.8; font-style:italic;
   }
 
@@ -196,7 +197,7 @@
     color:var(--panel-text); max-height:calc(100% - 48px); overflow:auto;
   }
   .panel-title{
-    font-family:var(--font-display); font-size:20px; color:var(--gold);
+    font-family:var(--font-display); font-size:20px; color:var(--panel-text);
     letter-spacing:1px; margin-bottom:10px;
     padding-bottom:8px; border-bottom:1px solid rgba(169,134,63,0.4);
   }
@@ -207,7 +208,7 @@
   .swatch.has-icon{ border-color:transparent; background-color:transparent; }
   .legend-text{flex:1; min-width:0;}
   .legend-text .t{font-size:15px; font-weight:600; font-family:var(--font-display); color:var(--panel-text);}
-  .legend-text .d{font-size:12.5px; color:var(--panel-text); line-height:1.35; font-style:italic; font-family:var(--font-body); opacity:0.85;}
+  .legend-text .d{font-size:12.5px; color:var(--panel-text); line-height:1.35; font-style:italic; font-family:var(--font-body);}
 
   .factions{ left:24px; bottom:24px; width:520px; }
   .faction-grid{ display:flex; flex-wrap:wrap; gap:10px 26px; }
@@ -216,7 +217,7 @@
   .fac-icon.has-icon{ border-color:transparent; background-color:transparent; }
   .fac-text{flex:1; min-width:0;}
   .fac-text .t{font-size:14px; font-weight:600; font-family:var(--font-display); color:var(--panel-text);}
-  .fac-text .d{font-size:11.5px; color:var(--panel-text); line-height:1.3; font-style:italic; font-family:var(--font-body); opacity:0.85;}
+  .fac-text .d{font-size:11.5px; color:var(--panel-text); line-height:1.3; font-style:italic; font-family:var(--font-body);}
 
   .support{ right:24px; bottom:24px; width:420px; }
   .sup-grid{ display:flex; flex-wrap:wrap; gap:10px 24px; }
@@ -238,7 +239,7 @@
 
   .row-remove{
     position:absolute; top:0; right:0; width:16px; height:16px; z-index:2;
-    background:transparent; border:none; color:var(--wax); font-size:15px; line-height:1;
+    background:transparent; border:none; color:var(--panel-text); font-size:15px; line-height:1;
     cursor:pointer; opacity:0; transition:opacity 0.15s; font-family:var(--font-body);
   }
   .legend-row:hover .row-remove, .fac-row:hover .row-remove{opacity:0.85;}
@@ -246,14 +247,14 @@
 
   .add-row{
     margin-top:12px; width:100%; background:transparent; border:1px dashed var(--gold);
-    color:var(--gold); font-family:var(--font-body); font-size:12px; letter-spacing:1px;
+    color:var(--panel-text); font-family:var(--font-body); font-size:12px; letter-spacing:1px;
     padding:8px; cursor:pointer;
   }
   .add-row:hover{background:rgba(169,134,63,0.12);}
 
   .panel-close{
     position:absolute; top:8px; right:8px; width:18px; height:18px; z-index:3;
-    background:transparent; border:none; color:var(--wax); font-size:16px; line-height:1;
+    background:transparent; border:none; color:var(--panel-text); font-size:16px; line-height:1;
     cursor:pointer; opacity:0; transition:opacity 0.15s;
   }
   .panel:hover .panel-close{opacity:0.75;}
@@ -284,6 +285,8 @@
   .toast.show{opacity:1;}
 
   [contenteditable]:empty::before{content:attr(data-ph); color:#9a8b6a; opacity:0.8;}
+  header [contenteditable]:empty::before,
+  .panel [contenteditable]:empty::before{color:var(--panel-text); opacity:0.85;}
   [contenteditable]{outline:none;}
   [contenteditable]:focus{background:rgba(169,134,63,0.12);}
 
