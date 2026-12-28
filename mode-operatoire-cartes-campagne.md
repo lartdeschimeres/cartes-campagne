@@ -2,7 +2,7 @@
 
 Ce mode opératoire couvre les deux templates (`gf-campaign-map-template.html` et `aof-campaign-map-template.html`). Ils fonctionnent exactement de la même façon ; seuls le style visuel, les polices et les palettes disponibles diffèrent.
 
-**Pour commencer :** ouvre le fichier `.html` dans un navigateur (double-clic dessus, ou glisse-le dans une fenêtre de navigateur). Tout se passe dans la page, aucune installation n'est nécessaire. Ton travail n'est pas sauvegardé automatiquement — voir la section Export en fin de document.
+**Pour commencer :** ouvre le fichier `.html` dans un navigateur (double-clic dessus, ou glisse-le dans une fenêtre de navigateur). Tout se passe dans la page, aucune installation n'est nécessaire. Ton travail est sauvegardé automatiquement dans le navigateur ; utilise « Sauvegarder » pour conserver un fichier `.json`.
 
 ---
 
@@ -94,13 +94,13 @@ Le navigateur enregistre automatiquement ton travail (dans le `localStorage`), e
 
 Le bouton **« Nouvelle carte »** remet la planche à vide (efface terrain, textes, icônes, marqueurs) pour repartir d'un fond propre. Une confirmation est demandée avant l'effacement. Comme toute action, elle est **annulable** via ↶ Annuler / Ctrl+Z si tu changes d'avis.
 
-## 12. Dupliquer, redimensionner et organiser les marqueurs
+## 13. Dupliquer, redimensionner et organiser les marqueurs
 
 - **Dupliquer un marqueur** : **Alt+clic** sur un marqueur, ou **clic droit** → une copie est créée juste à côté. Pratique pour poser plusieurs unités identiques.
 - **Redimensionner un marqueur** : survole-le, une **poignée dorée** apparaît en bas à droite. Glisse-la pour ajuster la taille (16 à 200 px). La taille est conservée à la sauvegarde.
 - **Calques** : ouvre le panneau **« Calques »** (bouton dans la barre d'outils). Crée plusieurs calques (ex. « Armées du Nord », « Renforts », « Objectifs »), choisis le **calque actif** via le menu déroulant : les nouveaux marqueurs/étiquettes y sont placés. Coche/décoche un calque pour l'afficher ou le masquer. Renomme un calque en éditant son nom directement ; supprime-le avec le **×** (ses marqueurs retournent sur le calque « Par défaut »).
 
-## 13. Étiquettes de texte libre sur la carte
+## 14. Étiquettes de texte libre sur la carte
 
 Le bouton **« + Étiquette »** crée une étiquette de texte positionnable sur la carte (noms de lieux, axes d'attaque, notes). Le texte est sélectionné à la création pour être édité immédiatement.
 
@@ -110,7 +110,7 @@ Le bouton **« + Étiquette »** crée une étiquette de texte positionnable sur
 
 Les étiquettes appartiennent elles aussi à un calque et peuvent être masquées/affichées.
 
-## 14. Exporter la carte finie
+## 15. Exporter la carte finie
 
 Deux formats possibles selon l'usage :
 
@@ -123,7 +123,7 @@ Dans les deux cas, la barre d'outils et les boutons de suppression/ajout dispara
 
 ## Points de vigilance
 
-- Le travail n'est **pas sauvegardé automatiquement** si tu fermes l'onglet : utilise le bouton **"Sauvegarder"** (fichier `.json`, modifiable plus tard) avant de fermer, et **"Imprimer / PDF"** une fois la carte terminée.
+- Le travail est sauvegardé automatiquement dans le navigateur, mais cette sauvegarde locale peut être perdue si le stockage est plein ou effacé : utilise le bouton **"Sauvegarder"** (fichier `.json`, modifiable plus tard) pour archiver ton travail, et **"Imprimer / PDF"** une fois la carte terminée.
 - Une carte par bataille/secteur : duplique le fichier `.html` (ou garde un `.json` par carte) pour garder tes anciennes versions.
 - Prévois des images de symboles en **PNG transparent** carré (ex. 200×200 px) pour un rendu net une fois redimensionné.
 - Le fichier `.json` de sauvegarde n'est utilisable qu'avec le même template (`.html`) dont il provient — garde les deux ensemble.

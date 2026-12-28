@@ -227,6 +227,7 @@
     font-size:13px; color:var(--dim); font-family:var(--font-body); pointer-events:none;
   }
   .icon-slot.has-icon::after{content:'';}
+  .map-marker.icon-slot{ overflow:visible; }
 
   .row-remove{
     position:absolute; top:0; right:0; width:16px; height:16px; z-index:2;
@@ -471,28 +472,46 @@
   const hint = document.getElementById('terrainHint');
   const terrainZoom = document.getElementById('terrainZoom');
   let terrainScale = 1, terrainOffsetX = 0, terrainOffsetY = 0, terrainPan = null;
+  let terrainZoomChanged = false;
 
   function updateTerrainTransform(){
     const img = slot.querySelector('img');
     if(img) img.style.transform = `translate(${terrainOffsetX}%, ${terrainOffsetY}%) scale(${terrainScale})`;
   }
   terrainZoom.addEventListener('input', ()=>{
+    if(!applyingProject && !terrainZoomChanged){
+      pushHistory();
+      terrainZoomChanged = true;
+    }
     terrainScale = terrainZoom.value / 100;
     updateTerrainTransform();
+    if(!applyingProject) scheduleAutosave();
+  });
+  terrainZoom.addEventListener('change', ()=>{
+    terrainZoomChanged = false;
+    if(!applyingProject) scheduleAutosave();
   });
   document.addEventListener('pointerdown', e=>{
     const img = e.target.closest('#terrainSlot img');
     if(!img) return;
-    terrainPan = { startX:e.clientX, startY:e.clientY, baseX:terrainOffsetX, baseY:terrainOffsetY, rect: slot.getBoundingClientRect() };
+    terrainPan = { startX:e.clientX, startY:e.clientY, baseX:terrainOffsetX, baseY:terrainOffsetY, rect: slot.getBoundingClientRect(), moved:false };
   });
   document.addEventListener('pointermove', e=>{
     if(!terrainPan) return;
+    if(!terrainPan.moved){
+      terrainPan.moved = true;
+      pushHistory();
+    }
     const r = terrainPan.rect;
     terrainOffsetX = terrainPan.baseX + ((e.clientX - terrainPan.startX) / r.width) * 100;
     terrainOffsetY = terrainPan.baseY + ((e.clientY - terrainPan.startY) / r.height) * 100;
     updateTerrainTransform();
+    scheduleAutosave();
   });
-  document.addEventListener('pointerup', ()=>{ terrainPan = null; });
+  document.addEventListener('pointerup', ()=>{
+    if(terrainPan && terrainPan.moved) scheduleAutosave();
+    terrainPan = null;
+  });
   document.getElementById('resetTerrainBtn').addEventListener('click', ()=>{
     pushHistory();
     terrainScale = 1; terrainOffsetX = 0; terrainOffsetY = 0;
@@ -588,6 +607,7 @@
         setActiveLayer(l.name);
       });
       cb.addEventListener('change', ()=>{
+        if(!applyingProject) pushHistory();
         l.visible = cb.checked;
         applyLayerVisibility();
         scheduleAutosave();
@@ -595,6 +615,7 @@
       nameEl.addEventListener('blur', ()=>{
         const newName = nameEl.textContent.trim() || l.name;
         if(newName !== l.name){
+          if(!applyingProject) pushHistory();
           const oldName = l.name;
           l.name = newName;
           document.querySelectorAll(`#mapLayer .map-marker[data-layer="${cssEscape(oldName)}"]`).forEach(m=>{ m.dataset.layer = newName; });
@@ -609,7 +630,12 @@
     });
   }
   function cssEscape(str){ return String(str).replace(/["\\]/g, '\\$&'); }
-  function setActiveLayer(name){ activeLayerName = name; renderLayersUI(); }
+  function setActiveLayer(name){
+    if(!applyingProject && name !== activeLayerName) pushHistory();
+    activeLayerName = name;
+    renderLayersUI();
+    if(!applyingProject) scheduleAutosave();
+  }
   function updateLayerBadge(el){
     const badge = el.querySelector('.layer-badge');
     if(badge){ badge.textContent = '▸ ' + (el.dataset.layer || 'Par défaut'); }
@@ -630,7 +656,7 @@
       document.querySelectorAll(`.arrow-handle[data-id="${id}"], .arrow-rotate-handle[data-id="${id}"], .arrow-skew-handle[data-id="${id}"]`).forEach(h=> h.classList.toggle('layer-hidden', hidden));
     });
   }
-  activeLayerSelect.addEventListener('change', ()=>{ activeLayerName = activeLayerSelect.value; renderLayersUI(); });
+  activeLayerSelect.addEventListener('change', ()=> setActiveLayer(activeLayerSelect.value));
   renderLayersUI();
 
   // Marker that was just dragged; its following click (the browser synthesizes
@@ -831,7 +857,11 @@
     const btn = document.getElementById('gridToggleBtn');
     if(btn) btn.classList.toggle('off', !v);
   }
-  document.getElementById('gridToggleBtn').addEventListener('click', ()=> setGridVisible(!gridVisible));
+  document.getElementById('gridToggleBtn').addEventListener('click', ()=>{
+    pushHistory();
+    setGridVisible(!gridVisible);
+    scheduleAutosave();
+  });
 
   let resizeState = null;
   let rotateState = null;
@@ -924,31 +954,35 @@
   });
   document.addEventListener('pointermove', e=>{
     if(arrowRotateState){
+      if(!arrowRotateState.moved){ arrowRotateState.moved = true; pushHistory(); }
       const dx = e.clientX - arrowRotateState.cx, dy = e.clientY - arrowRotateState.cy;
       const angle = Math.atan2(dy, dx) * 180/Math.PI + 90;
       const pathEl = arrowLayer.querySelector(`path[data-id="${arrowRotateState.id}"]`);
       if(pathEl){ pathEl.dataset.rotation = angle.toFixed(1); updateArrowTransform(arrowRotateState.id); }
-      if(!arrowRotateState.moved){ arrowRotateState.moved = true; pushHistory(); }
+      scheduleAutosave();
       return;
     }
     if(arrowSkewState){
+      if(!arrowSkewState.moved){ arrowSkewState.moved = true; pushHistory(); }
       const dx = e.clientX - arrowSkewState.startX;
       const newSkew = Math.max(-60, Math.min(60, arrowSkewState.startSkew + dx/2));
       const pathEl = arrowLayer.querySelector(`path[data-id="${arrowSkewState.id}"]`);
       if(pathEl){ pathEl.dataset.skew = newSkew.toFixed(1); updateArrowTransform(arrowSkewState.id); }
-      if(!arrowSkewState.moved){ arrowSkewState.moved = true; pushHistory(); }
+      scheduleAutosave();
       return;
     }
     if(curveDragState){
+      if(!curveDragState.moved){ curveDragState.moved = true; pushHistory(); }
       const dx = e.clientX - curveDragState.startX, dy = e.clientY - curveDragState.startY;
       const proj = dx*curveDragState.nx + dy*curveDragState.ny;
       const fracDelta = proj / curveDragState.len;
       const pathEl = arrowLayer.querySelector(`path[data-id="${curveDragState.id}"]`);
       if(pathEl){ pathEl.dataset.curveOffset = (curveDragState.startOffset + fracDelta).toFixed(3); updateArrowPath(curveDragState.id); }
-      if(!curveDragState.moved){ curveDragState.moved = true; pushHistory(); }
+      scheduleAutosave();
       return;
     }
     if(arrowMoveState){
+      if(!arrowMoveState.moved){ arrowMoveState.moved = true; pushHistory(); }
       const r = arrowMoveState.rect;
       const dxPct = ((e.clientX - arrowMoveState.startX)/r.width)*100;
       const dyPct = ((e.clientY - arrowMoveState.startY)/r.height)*100;
@@ -961,31 +995,34 @@
         endEl.style.top = Math.min(100, Math.max(0, arrowMoveState.baseEndY + dyPct)) + '%';
         updateArrowPath(arrowMoveState.id);
       }
-      if(!arrowMoveState.moved){ arrowMoveState.moved = true; pushHistory(); }
+      scheduleAutosave();
       return;
     }
     if(resizeState){
       const dx = e.clientX - resizeState.startX;
+      if(Math.abs(dx) > 2 && !resizeState.moved){ resizeState.moved = true; pushHistory(); }
       const newW = Math.max(16, Math.min(200, resizeState.startW + dx));
       resizeState.marker.style.width = newW + 'px';
       resizeState.marker.style.height = newW + 'px';
-      if(Math.abs(dx) > 2 && !resizeState.moved){ resizeState.moved = true; pushHistory(); }
+      scheduleAutosave();
       return;
     }
     if(rotateState){
+      if(!rotateState.moved){ rotateState.moved = true; pushHistory(); }
       const dx = e.clientX - rotateState.cx, dy = e.clientY - rotateState.cy;
       const angle = Math.atan2(dy, dx) * 180/Math.PI + 90;
       rotateState.marker.dataset.rotation = angle.toFixed(1);
       updateMarkerTransform(rotateState.marker);
-      if(!rotateState.moved){ rotateState.moved = true; pushHistory(); }
+      scheduleAutosave();
       return;
     }
     if(skewState){
+      if(!skewState.moved){ skewState.moved = true; pushHistory(); }
       const dx = e.clientX - skewState.startX;
       const newSkew = Math.max(-60, Math.min(60, skewState.startSkew + dx/2));
       skewState.marker.dataset.skew = newSkew.toFixed(1);
       updateMarkerTransform(skewState.marker);
-      if(!skewState.moved){ skewState.moved = true; pushHistory(); }
+      scheduleAutosave();
       return;
     }
     if(!dragState) return;
@@ -1000,6 +1037,7 @@
       dragState.marker.style.left = leftPct + '%';
       dragState.marker.style.top = topPct + '%';
       if(dragState.marker.classList.contains('arrow-handle')) updateArrowPath(dragState.marker.dataset.id);
+      scheduleAutosave();
     }
   });
   document.addEventListener('pointerup', ()=>{
@@ -1145,7 +1183,9 @@
   function togglePanel(name){
     const panel = findPanel(name);
     if(!panel) return;
+    pushHistory();
     setPanelVisible(name, panel.classList.contains('panel-hidden'));
+    scheduleAutosave();
   }
 
   // ---------- Font combos ----------
@@ -1157,16 +1197,20 @@
     { label:'Brutaliste',   display:'Bebas Neue',   body:'Space Mono',      url:'https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&display=swap' },
   ];
   const fontSelect = document.getElementById('fontSelect');
+  let currentFont = 0;
   fontCombos.forEach((c,i)=>{
     const opt = document.createElement('option');
     opt.value = i; opt.textContent = c.label;
     fontSelect.appendChild(opt);
   });
   fontSelect.addEventListener('change', ()=>{
-    const c = fontCombos[fontSelect.value];
+    if(!applyingProject) pushHistory();
+    currentFont = parseInt(fontSelect.value || 0);
+    const c = fontCombos[currentFont];
     document.getElementById('fontLink').href = c.url;
     document.documentElement.style.setProperty('--font-display', `'${c.display}', sans-serif`);
     document.documentElement.style.setProperty('--font-body', `'${c.body}', monospace`);
+    if(!applyingProject) scheduleAutosave();
   });
 
   // ---------- Colour palettes ----------
@@ -1178,20 +1222,25 @@
     { label:'Violet Psychique', vars:{ '--bg':'#0b0a0e', '--panel':'rgba(18,16,22,0.72)', '--line':'rgba(170,150,190,0.28)', '--ink':'#ddd7e6', '--dim':'#a49eb3', '--accent':'#a875e0', '--accent-dim':'rgba(168,117,224,0.35)', '--danger':'#c94b4b' } },
   ];
   const paletteSelect = document.getElementById('paletteSelect');
+  let currentPalette = 0;
   paletteCombos.forEach((p,i)=>{
     const opt = document.createElement('option');
     opt.value = i; opt.textContent = p.label;
     paletteSelect.appendChild(opt);
   });
   paletteSelect.addEventListener('change', ()=>{
-    const p = paletteCombos[paletteSelect.value];
+    if(!applyingProject) pushHistory();
+    currentPalette = parseInt(paletteSelect.value || 0);
+    const p = paletteCombos[currentPalette];
     Object.entries(p.vars).forEach(([k,v])=> document.documentElement.style.setProperty(k, v));
+    if(!applyingProject) scheduleAutosave();
   });
 
   // ---------- Undo history ----------
   const undoStack = [];
   const redoStack = [];
   const UNDO_LIMIT = 50;
+  let applyingProject = false;
 
   function captureState(){
     const terrainImg = document.querySelector('.terrain-slot img');
@@ -1221,8 +1270,8 @@
       legendVisible: !document.querySelector('.legend').classList.contains('panel-hidden'),
       factionsVisible: !document.querySelector('.factions').classList.contains('panel-hidden'),
       supportVisible: !document.querySelector('.support').classList.contains('panel-hidden'),
-      font: parseInt(fontSelect.value || 0),
-      palette: parseInt(paletteSelect.value || 0)
+      font: currentFont,
+      palette: currentPalette
     };
   }
   function pushHistory(){
@@ -1253,6 +1302,7 @@
     redoStack.push(captureState());
     const prev = undoStack.pop();
     loadProject(prev);
+    scheduleAutosave();
     updateUndoBtn();
   }
   function redo(){
@@ -1271,6 +1321,7 @@
     undoStack.push(captureState());
     const next = redoStack.pop();
     loadProject(next);
+    scheduleAutosave();
     updateUndoBtn();
   }
 
@@ -1292,7 +1343,7 @@
   });
   let textEditSnapshot = null;
   document.addEventListener('focusin', e=>{
-    if(e.target.isContentEditable){ textEditSnapshot = { el: e.target, html: e.target.innerHTML }; }
+    if(e.target.isContentEditable && !e.target.classList.contains('lname')){ textEditSnapshot = { el: e.target, html: e.target.innerHTML }; }
   });
   document.addEventListener('focusout', e=>{
     if(!textEditSnapshot || e.target !== textEditSnapshot.el) return;
@@ -1303,6 +1354,7 @@
       if(undoStack.length > UNDO_LIMIT) undoStack.shift();
       redoStack.length = 0;
       updateUndoBtn();
+      scheduleAutosave();
     }
     textEditSnapshot = null;
   });
@@ -1501,8 +1553,8 @@
       legendVisible: !document.querySelector('.legend').classList.contains('panel-hidden'),
       factionsVisible: !document.querySelector('.factions').classList.contains('panel-hidden'),
       supportVisible: !document.querySelector('.support').classList.contains('panel-hidden'),
-      font: parseInt(fontSelect.value || 0),
-      palette: parseInt(paletteSelect.value || 0)
+      font: currentFont,
+      palette: currentPalette
     };
     const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
     const url = URL.createObjectURL(blob);
@@ -1516,6 +1568,7 @@
     URL.revokeObjectURL(url);
   }
   function loadProject(state){
+    terrainZoomChanged = false;
     document.querySelector('header .brand').innerHTML = state.brand || '';
     document.querySelector('header h1').innerHTML = state.title || '';
     document.querySelector('header .meta').innerHTML = state.meta || '';
@@ -1549,7 +1602,7 @@
     (state.support || []).forEach(d => addFacRow('supportRows', 'Unité de soutien', 'Détail', d));
 
     if(Array.isArray(state.layers) && state.layers.length){
-      layers = state.layers;
+      layers = state.layers.map(l=>({name:l.name, visible:l.visible}));
     } else {
       layers = [ { name:'Par défaut', visible:true } ];
     }
@@ -1568,8 +1621,13 @@
     setPanelVisible('factions', state.factionsVisible !== false);
     setPanelVisible('support', state.supportVisible !== false);
 
-    if(typeof state.font === 'number' && fontCombos[state.font]){ fontSelect.value = state.font; fontSelect.dispatchEvent(new Event('change')); }
-    if(typeof state.palette === 'number' && paletteCombos[state.palette]){ paletteSelect.value = state.palette; paletteSelect.dispatchEvent(new Event('change')); }
+    applyingProject = true;
+    try{
+      if(typeof state.font === 'number' && fontCombos[state.font]){ fontSelect.value = state.font; fontSelect.dispatchEvent(new Event('change')); }
+      if(typeof state.palette === 'number' && paletteCombos[state.palette]){ paletteSelect.value = state.palette; paletteSelect.dispatchEvent(new Event('change')); }
+    } finally {
+      applyingProject = false;
+    }
   }
   // ---------- Startup: offer to recover autosaved work ----------
   (function tryRecoverAutosave(){
