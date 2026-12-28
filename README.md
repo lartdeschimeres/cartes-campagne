@@ -10,8 +10,8 @@
 ![Version](https://img.shields.io/badge/version-2.9-lightgrey)
 
 [**▶ Ouvrir l'outil**](https://lartdeschimeres.github.io/cartes-campagne/) ·
-[Grimdark Future](https://lartdeschimeres.github.io/cartes-campagne/gf-campaign-map-template.html) ·
-[Age of Fantasy](https://lartdeschimeres.github.io/cartes-campagne/aof-campaign-map-template.html)
+[SCI-FI](https://lartdeschimeres.github.io/cartes-campagne/gf-campaign-map-template.html) ·
+[FANTASY](https://lartdeschimeres.github.io/cartes-campagne/aof-campaign-map-template.html)
 
 </div>
 
@@ -19,11 +19,11 @@
 
 ## ✨ Présentation
 
-Un générateur de cartes de campagne façon « affiche tactique » : vous chargez un fond de terrain (relief 3D, carte, heightmap…), puis vous l'habillez de légendes, de forces en présence, de marqueurs, de flèches de mouvement et d'étiquettes. Pensé pour **One Page Rules** (Grimdark Future, Age of Fantasy), mais utilisable avec n'importe quel système.
+Un générateur de cartes de campagne façon « affiche tactique » : vous chargez un fond de terrain (relief 3D, carte, heightmap…), puis vous l'habillez de légendes, de forces en présence, de marqueurs, de flèches de mouvement et d'étiquettes. Pensé pour **One Page Rules**, mais utilisable avec n'importe quel système.
 
 Chaque template est **un seul fichier HTML**, sans dépendance à installer : on l'ouvre, on crée, on exporte.
 
-| | Grimdark Future | Age of Fantasy |
+| | SCI-FI | FANTASY |
 |---|---|---|
 | **Ambiance** | Sci-fi, HUD tactique, tons froids | Fantasy, parchemin, chronique |
 | **Fichier** | `gf-campaign-map-template.html` | `aof-campaign-map-template.html` |
@@ -98,8 +98,8 @@ Après une mise à jour d'un template, il suffit de remplacer le fichier dans le
 
 ```
 index.html                          Page d'accueil (choix de la carte)
-gf-campaign-map-template.html       Template Grimdark Future
-aof-campaign-map-template.html      Template Age of Fantasy
+gf-campaign-map-template.html       Template SCI-FI
+aof-campaign-map-template.html      Template FANTASY
 mode-operatoire-cartes-campagne.md  Guide d'utilisation détaillé
 LICENSE                             Licence MIT
 ```
